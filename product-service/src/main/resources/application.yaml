@@ -1,0 +1,51 @@
+spring:
+  application:
+    name: product-service
+  datasource:
+    url: jdbc:postgresql://localhost:5432/product_db
+    driver-class-name: org.postgresql.Driver
+    username: sa
+    password: sa
+  jpa:
+    hibernate:
+      ddl-auto: update          # Auto-creates/updates tables (good for development)
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: false
+        dialect: org.hibernate.dialect.PostgreSQLDialect  # PostgreSQL-specific features
+
+eureka:
+  client:
+    register-with-eureka: true
+    fetch-registry: true
+    service-url:
+        defaultZone: http://localhost:8761/eureka/
+  instance:
+    prefer-ip-address: true
+server:
+  port: 8083
+
+resilience4j:
+  retry:
+    instances:
+      userService:
+        max-attempts: 3
+        wait-duration: 100ms
+        enable-exponential-backoff: true
+        exponential-backoff-multiplier: 2
+        randomized-wait-factor: 0.5  # Adds jitter to prevent thundering herd
+
+  timelimiter:
+    instances:
+      userService:
+        timeout-duration: 3s  # 3s timeout for 2s UserService delay + buffer
+
+  circuitbreaker:
+    instances:
+      userService:
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        sliding-window-size: 10
+        minimum-number-of-calls: 5  # Minimum calls before circuit breaker can open
+        sliding-window-type: count_based  # Explicit sliding window type
